@@ -324,7 +324,7 @@
     const nNone = list.length - nPoints - nLines;
     $('count-points').textContent = nPoints;
     $('count-lines').textContent = nLines;
-    $('stats').innerHTML = `<strong>${list.length}</strong> work orders finished in the last ${state.windowDays} days · ` +
+    $('stats').innerHTML = `<strong>${list.length}</strong> work orders finished in the ${state.windowDays} days up to ${day(D.asOf, true)} · ` +
       `<strong>${nPoints}</strong> on the points layer · <strong>${nLines}</strong> on the lines layer · ` +
       `<strong>${nNone}</strong> not drawn`;
 
@@ -377,6 +377,9 @@
   $('layer-points').addEventListener('change', (e) => { state.points = e.target.checked; syncLayerVisibility(); });
   $('layer-lines').addEventListener('change', (e) => { state.lines = e.target.checked; syncLayerVisibility(); });
 
+  // The data is a fixed snapshot, so count back from its refresh date rather than from today.
+  $('window-hint').innerHTML = `Counted back from ${day(D.asOf, true)}, when this synthetic cache was refreshed. ` +
+    "Works like the refresh procedure's <code>@DaysBack</code>.";
   buildTypeList();
   renderDetail(null);
   render();
