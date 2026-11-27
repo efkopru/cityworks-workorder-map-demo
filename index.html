@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Work Orders Map Demo</title>
+  <meta name="description" content="Interactive demo: maintenance work orders matched to the GIS assets they touched and drawn as a point layer and a line layer. Every record and location is synthetic.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23007f79'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23fff'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23c36c3b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Work order mapping / interactive demo</p>
+      <h1>Work orders on the map</h1>
+      <p class="lede">Maintenance work orders matched to the GIS assets they touched and drawn as a point
+        layer and a line layer. Every record, street and location on this page is randomly generated.</p>
+    </div>
+    <span class="pill">Synthetic demo</span>
+  </header>
+
+  <main class="app">
+    <aside class="controls" aria-label="Filters">
+      <section>
+        <h2 id="window-label">Finished in the last</h2>
+        <div class="segmented" role="radiogroup" aria-labelledby="window-label">
+          <label><input type="radio" name="window" value="7"><span>7 days</span></label>
+          <label><input type="radio" name="window" value="14"><span>14 days</span></label>
+          <label><input type="radio" name="window" value="30" checked><span>30 days</span></label>
+        </div>
+        <p class="hint">Works like the refresh procedure's <code>@DaysBack</code>.</p>
+      </section>
+
+      <section>
+        <h2>Layers</h2>
+        <label class="check"><input type="checkbox" id="layer-points" checked>
+          <span>Points layer</span><span class="count" id="count-points"></span></label>
+        <label class="check"><input type="checkbox" id="layer-lines" checked>
+          <span>Lines layer</span><span class="count" id="count-lines"></span></label>
+      </section>
+
+      <section>
+        <h2>Asset types</h2>
+        <ul class="type-list" id="type-list"></ul>
+        <p class="hint">Hollow symbols sit at the work order's own location because no usable GIS shape
+          was found for its asset.</p>
+      </section>
+    </aside>
+
+    <section class="map-area" aria-label="Map">
+      <p class="stats" id="stats" aria-live="polite"></p>
+      <div id="map"></div>
+    </section>
+
+    <aside class="side">
+      <div class="detail" id="detail" aria-live="polite"></div>
+      <section class="wo-list-wrap">
+        <h2>Work orders <span class="count" id="list-count"></span></h2>
+        <ol class="wo-list" id="wo-list"></ol>
+      </section>
+    </aside>
+  </main>
+
+  <section class="explain">
+    <h2>How the layers are built</h2>
+    <div class="cards">
+      <article>
+        <h3>Lines layer</h3>
+        <p>Work orders whose asset matched a line in the GIS cache: water mains, sewer mains and street
+          segments, drawn along the asset itself.</p>
+      </article>
+      <article>
+        <h3>Points layer</h3>
+        <p>Everything else that has a location: point assets, polygon assets such as sidewalk panels at
+          the center of their outline, and work orders without a usable GIS shape at their own
+          coordinates.</p>
+      </article>
+      <article>
+        <h3>Not drawn</h3>
+        <p>Work orders with neither a GIS shape nor coordinates. They still appear in the list and the
+          coverage table, so nothing disappears silently.</p>
+      </article>
+    </div>
+    <p class="note">Each work order is on exactly one layer, so the counts on the two layers add up.</p>
+
+    <h2 id="coverage-title">Coverage</h2>
+    <div class="table-wrap">
+      <table class="coverage" aria-labelledby="coverage-title">
+        <thead>
+          <tr>
+            <th scope="col">Asset type</th>
+            <th scope="col">Work orders</th>
+            <th scope="col">Lines layer</th>
+            <th scope="col">Points layer</th>
+            <th scope="col">At GIS shape</th>
+            <th scope="col">At work order location</th>
+            <th scope="col">Not drawn</th>
+          </tr>
+        </thead>
+        <tbody id="coverage-body"></tbody>
+      </table>
+    </div>
+
+    <h2>Where the data comes from</h2>
+    <p class="prose">In production, a SQL Server procedure pulls finished work orders from Cityworks over a
+      linked server. It matches each asset to its shape in locally cached ArcGIS Online layers, converts
+      state plane coordinates, and rebuilds a cache table in a single transaction. ArcGIS then reads a
+      point view and a line view of that table as query layers. This page draws the same two layers from
+      randomly generated records over a made-up town.</p>
+  </section>
+
+  <footer class="page-foot">
+    <span>Reconstructed demonstration. All records, streets and locations are synthetic.</span>
+    <span class="tag">SQL + GIS</span>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
