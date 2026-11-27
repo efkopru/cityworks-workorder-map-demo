@@ -49,3 +49,7 @@ The script uses only the Python standard library and a fixed seed, so it rebuild
 
 Leaflet 1.9.4 with `CRS.Simple`, plain HTML, CSS and JavaScript (no build step), and Python for
 the synthetic data.
+
+## License
+
+MIT; see [LICENSE](LICENSE). Leaflet, loaded from unpkg, has its own BSD 2-Clause license.
